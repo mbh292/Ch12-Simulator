@@ -22,9 +22,9 @@ public class Rabbit extends Animal
     private static final int MAX_LITTER_SIZE = 4;
     // A shared random number generator to control breeding.
     private static final Random rand = Randomizer.getRandom();
-    
+
     // Individual characteristics (instance fields).
-    
+
     // The rabbit's age.
     private int age;
 
@@ -39,17 +39,17 @@ public class Rabbit extends Animal
     public Rabbit(boolean randomAge, Field field, Location location)
     {
         super(field, location);
-        age = 0;
         if(randomAge) {
-            age = rand.nextInt(MAX_AGE);
+            setAge(getRandom().nextInt(MAX_AGE));
         }
     }
-    
+
     /**
      * This is what the rabbit does most of the time - it runs 
      * around. Sometimes it will breed or die of old age.
      * @param newRabbits A list to return newly born rabbits.
      */
+    @Override
     public void act(List<Animal> newRabbits)
     {
         incrementAge();
@@ -68,18 +68,6 @@ public class Rabbit extends Animal
     }
 
     /**
-     * Increase the age.
-     * This could result in the rabbit's death.
-     */
-    private void incrementAge()
-    {
-        age++;
-        if(age > MAX_AGE) {
-            setDead();
-        }
-    }
-    
-    /**
      * Check whether or not this rabbit is to give birth at this step.
      * New births will be made into free adjacent locations.
      * @param newRabbits A list to return newly born rabbits.
@@ -97,27 +85,45 @@ public class Rabbit extends Animal
             newRabbits.add(young);
         }
     }
-        
+
     /**
-     * Generate a number representing the number of births,
-     * if it can breed.
-     * @return The number of births (may be zero).
+     * Return the breeding age of a rabbit.
+     * @return The breeding age of a rabbit.
      */
-    private int breed()
+    @Override
+    protected int getBreedingAge()
     {
-        int births = 0;
-        if(canBreed() && rand.nextDouble() <= BREEDING_PROBABILITY) {
-            births = rand.nextInt(MAX_LITTER_SIZE) + 1;
-        }
-        return births;
+        return BREEDING_AGE;
     }
 
     /**
-     * A rabbit can breed if it has reached the breeding age.
-     * @return true if the rabbit can breed, false otherwise.
+     * Return the maximum age of a rabbit.
+     * @return The maximum age of a rabbit.
      */
-    private boolean canBreed()
+    @Override
+    protected int getMaxAge()
     {
-        return age >= BREEDING_AGE;
+        return MAX_AGE;
     }
+
+    /**
+     * Return the breeding probability of a rabbit.
+     * @return The breeding probability of a rabbit.
+     */
+    @Override
+    protected double getBreedingProbability()
+    {
+        return BREEDING_PROBABILITY;
+    }
+
+    /**
+     * Return the maximum litter size of a rabbit.
+     * @return The maximum litter size of a rabbit.
+     */
+    @Override
+    protected int getMaxLitterSize()
+    {
+        return MAX_LITTER_SIZE;
+    }
+
 }

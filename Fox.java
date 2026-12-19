@@ -12,7 +12,7 @@ import java.util.Random;
 public class Fox extends Animal
 {
     // Characteristics shared by all foxes (class variables).
-    
+
     // The age at which a fox can start to breed.
     private static final int BREEDING_AGE = 15;
     // The age to which a fox can live.
@@ -26,7 +26,7 @@ public class Fox extends Animal
     private static final int RABBIT_FOOD_VALUE = 9;
     // A shared random number generator to control breeding.
     private static final Random rand = Randomizer.getRandom();
-    
+
     // Individual characteristics (instance fields).
     // The fox's age.
     private int age;
@@ -45,22 +45,21 @@ public class Fox extends Animal
     {
         super(field, location);
         if(randomAge) {
-            age = rand.nextInt(MAX_AGE);
-            foodLevel = rand.nextInt(RABBIT_FOOD_VALUE);
+            setAge(getRandom().nextInt(MAX_AGE));
+            foodLevel = getRandom().nextInt(RABBIT_FOOD_VALUE);
         }
         else {
-            age = 0;
             foodLevel = RABBIT_FOOD_VALUE;
         }
     }
-    
+
     /**
      * This is what the fox does most of the time: it hunts for
      * rabbits. In the process, it might breed, die of hunger,
      * or die of old age.
-     * @param field The field currently occupied.
      * @param newFoxes A list to return newly born foxes.
      */
+    @Override
     public void act(List<Animal> newFoxes)
     {
         incrementAge();
@@ -85,17 +84,6 @@ public class Fox extends Animal
     }
 
     /**
-     * Increase the age. This could result in the fox's death.
-     */
-    private void incrementAge()
-    {
-        age++;
-        if(age > MAX_AGE) {
-            setDead();
-        }
-    }
-    
-    /**
      * Make this fox more hungry. This could result in the fox's death.
      */
     private void incrementHunger()
@@ -105,7 +93,7 @@ public class Fox extends Animal
             setDead();
         }
     }
-    
+
     /**
      * Look for rabbits adjacent to the current location.
      * Only the first live rabbit is eaten.
@@ -130,7 +118,7 @@ public class Fox extends Animal
         }
         return null;
     }
-    
+
     /**
      * Check whether or not this fox is to give birth at this step.
      * New births will be made into free adjacent locations.
@@ -149,26 +137,45 @@ public class Fox extends Animal
             newFoxes.add(young);
         }
     }
-        
+
     /**
-     * Generate a number representing the number of births,
-     * if it can breed.
-     * @return The number of births (may be zero).
+     * Return the breeding age of a fox.
+     * @return The breeding age of a fox.
      */
-    private int breed()
+    @Override
+    protected int getBreedingAge()
     {
-        int births = 0;
-        if(canBreed() && rand.nextDouble() <= BREEDING_PROBABILITY) {
-            births = rand.nextInt(MAX_LITTER_SIZE) + 1;
-        }
-        return births;
+        return BREEDING_AGE;
     }
 
     /**
-     * A fox can breed if it has reached the breeding age.
+     * Return the maximum age of a fox.
+     * @return The maximum age of a fox.
      */
-    private boolean canBreed()
+    @Override
+    protected int getMaxAge()
     {
-        return age >= BREEDING_AGE;
+        return MAX_AGE;
     }
+
+    /**
+     * Return the breeding probability of a fox.
+     * @return The breeding probability of a fox.
+     */
+    @Override
+    protected double getBreedingProbability()
+    {
+        return BREEDING_PROBABILITY;
+    }
+
+    /**
+     * Return the maximum litter size of a fox.
+     * @return The maximum litter size of a fox.
+     */
+    @Override
+    protected int getMaxLitterSize()
+    {
+        return MAX_LITTER_SIZE;
+    }
+
 }
